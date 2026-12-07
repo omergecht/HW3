@@ -5,13 +5,15 @@ package il.ac.tau.cs.software1.polynomial;
  */
 public class Polynomial {
 
-	// TODO (Question 1): add the field(s) that represent the polynomial. Use arrays only.
+	private double[] coefficients; // coefficients[i] is the coefficient of x^i
+	private int degree; // the largest exponent whose coefficient is not 0
 
 	/*
 	 * Creates the zero polynomial: p(x) = 0 for every x.
 	 */
 	public Polynomial() {
-		// TODO (Question 1): implement
+		this.coefficients = new double[1];
+		this.degree = 0;
 	}
 
 	/*
@@ -22,7 +24,16 @@ public class Polynomial {
 	 * @post: later changes to the given array do not change this polynomial
 	 */
 	public Polynomial(double[] coefficients) {
-		// TODO (Question 1): implement
+		this.coefficients = new double[coefficients.length];
+		for (int i = 0; i < coefficients.length; i++) {
+			this.coefficients[i] = coefficients[i];
+		}
+		this.degree = 0;
+		for (int i = 0; i < coefficients.length; i++) {
+			if (coefficients[i] != 0) {
+				this.degree = i;
+			}
+		}
 	}
 
 	/*
@@ -30,8 +41,7 @@ public class Polynomial {
 	 * The degree of the zero polynomial is 0.
 	 */
 	public int getDegree() {
-		// TODO (Question 1): implement
-		return 0;
+		return this.degree;
 	}
 
 	/*
@@ -41,8 +51,10 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public double getCoefficient(int n) {
-		// TODO (Question 1): implement
-		return 0.0;
+		if (n < 0 || n >= this.coefficients.length) {
+			return 0.0;
+		}
+		return this.coefficients[n];
 	}
 
 	/*
@@ -52,7 +64,21 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		if (n >= this.coefficients.length) { // if n is larger than the current size of the coefficients array, we need to resize it
+			double[] newCoefficients = new double[n + 1];
+			for (int i = 0; i < this.coefficients.length; i++) {
+				newCoefficients[i] = this.coefficients[i];
+			}
+			this.coefficients = newCoefficients;
+		}
+		this.coefficients[n] = c; // set the coefficient of x^n to c
+		if (c != 0 && n > this.degree) { // if c is not 0 and n is larger than the current degree, update the degree
+			this.degree = n;
+		} else if (c == 0 && n == this.degree) { // if c is 0 and n is the current degree, we need to find the new degree
+			while (this.degree > 0 && this.coefficients[this.degree] == 0) {
+				this.degree--;
+			}
+		}
 	}
 
 	/*
@@ -61,8 +87,11 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		Polynomial sum = new Polynomial();
+		for (int i = 0; i <= Math.max(this.getDegree(), polynomial.getDegree()); i++) { // for each exponent i, add the coefficients of x^i in both polynomials
+			sum.setCoefficient(i, this.getCoefficient(i) + polynomial.getCoefficient(i));
+		} // this works because of the way we implemented getCoefficient and setCoefficient
+		return sum;
 	}
 
 	/*
@@ -71,16 +100,22 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		Polynomial product = new Polynomial();
+		for (int i = 0; i <= this.getDegree(); i++) {
+			product.setCoefficient(i, this.getCoefficient(i) * a);
+		}
+		return product;
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double sum = 0.0;
+		for (int i = 0; i <= this.getDegree(); i++) { // for each exponent i, add the value of the coefficient of x^i times x^i to the sum
+			sum += this.getCoefficient(i) * Math.pow(x, i);
+		}
+		return sum;
 	}
 
 	/*
@@ -91,8 +126,11 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		Polynomial firstDerivative = new Polynomial();
+		for (int i = 1; i <= this.getDegree(); i++) { // for each exponent i, set the coefficient of x^(i-1) in the first derivative to i times the coefficient of x^i in this polynomial
+			firstDerivative.setCoefficient(i - 1, i * this.getCoefficient(i));
+		}
+		return firstDerivative;
 	}
 
 	/*
@@ -101,7 +139,8 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
-		return false;
+		Polynomial firstDerivative = this.getFirstDerivation();
+		Polynomial secondDerivative = firstDerivative.getFirstDerivation(); // get the first two derivatives
+		return firstDerivative.computePolynomial(x) == 0 && secondDerivative.computePolynomial(x) != 0; // preform the test for extrema
 	}
 }
