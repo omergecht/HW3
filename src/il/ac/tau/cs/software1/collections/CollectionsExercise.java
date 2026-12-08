@@ -58,10 +58,10 @@ public class CollectionsExercise {
 		}
 
 		@Override
-		public int compare(Integer a, Integer b) { // compare the cos of a and b modulo p, and return a negative number if cos(a) < cos(b), 0 if they are equal, and a positive number if cos(a) > cos(b)
+		public int compare(Integer a, Integer b) { // compare the cos of a and b modulo p
 			double cosA = Math.cos(a % p);
 			double cosB = Math.cos(b % p);
-			return -Double.compare(cosA, cosB);
+			return Double.compare(cosA, cosB);
 		}
 	}
 }
