@@ -36,7 +36,7 @@ public class A {
 		return 1;
 	}
 	
-	public static int getSecond(int i) {
+	public int getSecond(int i) {
 		System.out.println("004");
 		return l+i;
 	}
