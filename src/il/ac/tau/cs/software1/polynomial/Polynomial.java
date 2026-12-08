@@ -25,12 +25,10 @@ public class Polynomial {
 	 */
 	public Polynomial(double[] coefficients) {
 		this.coefficients = new double[coefficients.length];
-		for (int i = 0; i < coefficients.length; i++) {
-			this.coefficients[i] = coefficients[i];
-		}
 		this.degree = 0;
 		for (int i = 0; i < coefficients.length; i++) {
-			if (coefficients[i] != 0) {
+			this.coefficients[i] = coefficients[i];
+			if (coefficients[i] != 0) { // the degree is the largest exponent whose coefficient is not 0
 				this.degree = i;
 			}
 		}
@@ -51,7 +49,7 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public double getCoefficient(int n) {
-		if (n < 0 || n >= this.coefficients.length) {
+		if (n >= this.coefficients.length) {
 			return 0.0;
 		}
 		return this.coefficients[n];
@@ -87,10 +85,11 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		Polynomial sum = new Polynomial();
+		double[] newCoefficients = new double[Math.max(this.getDegree(), polynomial.getDegree()) + 1];
 		for (int i = 0; i <= Math.max(this.getDegree(), polynomial.getDegree()); i++) { // for each exponent i, add the coefficients of x^i in both polynomials
-			sum.setCoefficient(i, this.getCoefficient(i) + polynomial.getCoefficient(i));
-		} // this works because of the way we implemented getCoefficient and setCoefficient
+			newCoefficients[i] = this.getCoefficient(i) + polynomial.getCoefficient(i);
+		}
+		Polynomial sum = new Polynomial(newCoefficients); // create a new polynomial with the new coefficients
 		return sum;
 	}
 
@@ -100,11 +99,14 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		Polynomial product = new Polynomial();
-		for (int i = 0; i <= this.getDegree(); i++) {
-			product.setCoefficient(i, this.getCoefficient(i) * a);
+		if (a == 0) { // if a is 0, the result is the zero polynomial
+			return new Polynomial();
 		}
-		return product;
+		double[] newCoefficients = new double[this.getDegree() + 1];
+		for (int i = 0; i <= this.getDegree(); i++) { // for each exponent i, multiply the coefficient of x^i by a
+			newCoefficients[i] = this.getCoefficient(i) * a;
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
@@ -126,11 +128,11 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		Polynomial firstDerivative = new Polynomial();
+		double[] newCoefficients = new double[Math.max(1, this.getDegree())]; // the first derivative's degree is at most this polynomial's degree - 1, but we need at least one coefficient for the zero polynomial
 		for (int i = 1; i <= this.getDegree(); i++) { // for each exponent i, set the coefficient of x^(i-1) in the first derivative to i times the coefficient of x^i in this polynomial
-			firstDerivative.setCoefficient(i - 1, i * this.getCoefficient(i));
+			newCoefficients[i - 1] = i * this.getCoefficient(i);
 		}
-		return firstDerivative;
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
