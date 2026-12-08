@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.Collections;
 
 public class CollectionsExercise {
 
@@ -17,7 +19,7 @@ public class CollectionsExercise {
 			for (Map.Entry<Character, Set<String>> entry : map.entrySet()) { // getting the letter and the set of words associated with it
 				Character letter = entry.getKey();
 				Set<String> words = entry.getValue();
-				Map<String, Integer> wordCounts = wordsInEachLetter.getOrDefault(letter, new HashMap<>());
+				Map<String, Integer> wordCounts = wordsInEachLetter.getOrDefault(letter, new HashMap<>()); // get the map of words associated with this letter, or create a new one if it doesn't exist
 				for (String word : words) {
 					wordCounts.put(word, wordCounts.getOrDefault(word, 0) + 1); // counting how many times each word appears for each letter
 				}
@@ -45,8 +47,8 @@ public class CollectionsExercise {
 	 * @post: lst is not changed
 	 */
 	public static List<Integer> weirdSort(List<Integer> lst, int p) { // Question 15
-		List<Integer> sortedList = new java.util.ArrayList<>(lst); // create a copy of the list to sort
-		java.util.Collections.sort(sortedList, new ComparatorCos(p)); // sort the list using the ComparatorCos class that compares the cos of the numbers modulo p
+		List<Integer> sortedList = new ArrayList<>(lst); // create a copy of the list to sort
+		Collections.sort(sortedList, new ComparatorCos(p)); // sort the list using the ComparatorCos class that compares the cos of the numbers modulo p
 		return sortedList; // return the sorted list
 	}
 
